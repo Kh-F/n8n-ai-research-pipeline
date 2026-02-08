@@ -1,0 +1,307 @@
+{
+  "name": "AI Deep Research → PDF → Email",
+  "nodes": [
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=You are an academic research assistant.\n\nExpand the following research topic into 5 clear subtopics.\n\nReturn ONLY valid JSON in this format:\n\n{\n  \"topic\": \"...\",\n  \"subtopics\": [\n    \"...\",\n    \"...\",\n    \"...\",\n    \"...\",\n    \"...\"\n  ]\n}\n\nTopic:\n{{$json.topic}}\n"
+            },
+            {}
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        256,
+        -64
+      ],
+      "id": "3e6210ac-62f4-43db-a50a-6764b80547c7",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "LpQxhviSvxfG1UVN",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "11bfa255-8521-4021-952d-cbe593ac4400",
+              "name": "topic",
+              "value": "={{ $json.chatInput }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        128,
+        -64
+      ],
+      "id": "fb7d1b54-d634-49ab-b3c0-b038c1182c7c",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=You are an expert Senior Academic Researcher. \nYour goal is to write a PROFESSIONAL, SEMI-BOOK length research paper (at least 2000-3000 words).\n\nBased on the topic and subtopics below, generate a MASSIVE and EXHAUSTIVE research document.\n\nReturn ONLY valid JSON in this format:\n{\n  \"topic\": \"...\",\n  \"subtopics\": [\"...\", \"...\", \"...\", \"...\", \"...\"],\n  \"outline\": {\n    \"Introduction\": \"Write a massive introduction (at least 400-500 words) covering the historical background, current importance, and the scope of this research...\",\n    \"Sections\": {\n      \"subtopic1\": [\n        \"A very long analytical paragraph (250+ words) covering origins and theories...\",\n        \"A second long paragraph (250+ words) providing case studies or technical details...\",\n        \"A third long paragraph (250+ words) discussing challenges and modern perspectives...\"\n      ],\n      \"subtopic2\": [\n        \"A very long analytical paragraph (250+ words) covering global impacts...\",\n        \"A second long paragraph (250+ words) providing statistical data or expert opinions...\",\n        \"A third long paragraph (250+ words) discussing future trends...\"\n      ],\n      \"subtopic3\": [\"Expand this similarly with 3+ long paragraphs...\"],\n      \"subtopic4\": [\"Expand this similarly with 3+ long paragraphs...\"],\n      \"subtopic5\": [\"Expand this similarly with 3+ long paragraphs...\"]\n    },\n    \"Conclusion\": \"Write an extensive conclusion (at least 400 words) that synthesizes all findings and provides a forward-looking statement...\",\n    \"Sources\": [\"Include at least 5-7 real academic sources, books, or journals\"]\n  }\n}\n\nTopic and Subtopics:\n{{ $json.output[0].content[0].text }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "maxTokens": 8000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        512,
+        -64
+      ],
+      "id": "a819fa98-e4db-4ef1-b529-b896742efe05",
+      "name": "Research Outline",
+      "credentials": {
+        "openAiApi": {
+          "id": "LpQxhviSvxfG1UVN",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "conversion",
+        "htmlContent": "={{ $json.html }}",
+        "conversionOptions": {
+          "conversionOutput": "file"
+        }
+      },
+      "type": "@pdfgeneratorapi/n8n-nodes-pdf-generator-api.pdfGeneratorApi",
+      "typeVersion": 1,
+      "position": [
+        1168,
+        -64
+      ],
+      "id": "29284e1b-36e8-473c-9dc1-44d642b6acf5",
+      "name": "Convert HTML content to PDF",
+      "alwaysOutputData": true,
+      "credentials": {
+        "pdfGeneratorApi": {
+          "id": "8i0An3Oy7H9asikm",
+          "name": "PDF Generator account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "html": "{{ `\n<html>\n<head>\n<style>\n    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 40px; line-height: 1.6; color: #333; direction: ltr; text-align: left; }\n    .header { text-align: center; border-bottom: 3px solid #2c3e50; padding-bottom: 10px; margin-bottom: 30px; }\n    h1 { color: #2c3e50; font-size: 28px; text-transform: uppercase; }\n    h2 { color: #2980b9; border-left: 5px solid #2980b9; padding-left: 10px; margin-top: 30px; }\n    h3 { color: #16a085; font-size: 18px; margin-bottom: 5px; }\n    .section { margin-bottom: 25px; }\n    .footer { margin-top: 50px; font-size: 12px; color: #7f8c8d; border-top: 1px solid #bdc3c7; padding-top: 10px; }\n    ul { list-style-type: disc; padding-left: 25px; }\n    li { margin-bottom: 12px; }\n</style>\n</head>\n<body>\n    <div class=\"header\">\n        <h1>Research Report: ${$node[\"Code in JavaScript2\"].json.topic}</h1>\n    </div>\n\n    <div class=\"section\">\n        <h2>1. Introduction</h2>\n        <p>${$node[\"Code in JavaScript2\"].json.outline?.Introduction || \"Content not available.\"}</p>\n    </div>\n\n    <div class=\"section\">\n        <h2>2. Detailed Analysis</h2>\n        ${Object.entries($node[\"Code in JavaScript2\"].json.outline?.Sections || {}).map(([title, bullets]) => `\n            <div>\n                <h3>${title}</h3>\n                <ul>\n                    ${bullets.map(bullet => `<li>${bullet}</li>`).join('')}\n                </ul>\n            </div>\n        `).join('')}\n    </div>\n\n    <div class=\"section\">\n        <h2>3. Conclusion</h2>\n        <p>${$node[\"Code in JavaScript2\"].json.outline?.Conclusion || \"Conclusion content not available.\"}</p>\n    </div>\n\n    <div class=\"footer\">\n        <h2>References & Sources</h2>\n        <ul>\n            ${($node[\"Code in JavaScript2\"].json.outline?.Sources || []).map(src => `<li>${src}</li>`).join('')}\n        </ul>\n    </div>\n</body>\n</html>\n` }}"
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        1008,
+        -48
+      ],
+      "id": "5af8bc58-9733-4fe9-8d84-434991a8bcda",
+      "name": "HTML"
+    },
+    {
+      "parameters": {
+        "sendTo": "fathalikhani.kh@gmail.com",
+        "subject": "=Research Report: {{ $node[\"Research Outline\"].json.output[0].content[0].text.split('\"topic\": \"')[1].split('\"')[0] }}",
+        "message": "فایل تحقیق شما آماده است و پیوست گردید.",
+        "options": {
+          "appendAttribution": false,
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {}
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1520,
+        -64
+      ],
+      "id": "cb2c2cb8-6711-4b40-973f-24b9b6c6ae58",
+      "name": "Send a message",
+      "webhookId": "f0c99375-e4d8-475e-a82f-eb5391377c17",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "COVCrKCFTAy6qpkh",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// پیدا کردن اولین فایل موجود در ورودی (هر نامی که داشته باشد)\nconst binaryData = Object.values($input.first().binary)[0];\n\n// گرفتن موضوع از نود Research Outline برای خودکارسازی Subject\n// اگر نام نود شما متفاوت است، آن را در خط زیر اصلاح کنید\nconst topic = $node[\"Research Outline\"].json.topic;\n\nreturn [{\n    json: {\n        topic: topic\n    },\n    binary: {\n        data: binaryData // اینجا فایل را با نام استاندارد data خروجی می‌دهیم تا Gmail بفهمد\n    }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        -64
+      ],
+      "id": "5f94ed85-90bf-4657-8585-c21a117eb69f",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ۱. استخراج متن از نود قبلی\nlet text = $node[\"Research Outline\"].json.output[0].content[0].text;\n\n// ۲. تمیز کردن تگ‌های اضافه (مثل ```json)\ntext = text.replace(/```json/g, \"\").replace(/```/g, \"\").trim();\n\ntry {\n  // ۳. تبدیل به JSON واقعی\n  const parsedData = JSON.parse(text);\n  return [{ json: parsedData }];\n} catch (e) {\n  // اگر باز هم خطا داشت، حداقل متوقف نشو\n  return [{ json: { topic: \"Parsing Error\", raw: text } }];\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        816,
+        -64
+      ],
+      "id": "94eb1ea7-c3e1-4cca-a997-df4954f5192f",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -32,
+        -64
+      ],
+      "id": "77d09290-ab5c-4cd2-8417-ef346de9ee51",
+      "name": "When chat message received",
+      "webhookId": "305414d7-309b-41ab-815b-c7c082b9a0bc"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Research Outline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Research Outline": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "Convert HTML content to PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert HTML content to PDF": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "977cabc2-508f-4b54-97b9-47e1a5a95d69",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c5f89e637b27cd80fec8f88693abf1b2996c85ee40b4a2341fef73235ea6ae8b"
+  },
+  "id": "TecyybMqvK1l3ZuK",
+  "tags": []
+}
